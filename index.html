@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tora Systems | AI Training for Sales & Marketing Teams</title>
 <meta name="description" content="Instructor-led AI training for sales and marketing teams, with guardrails from day one.">
+<meta property="og:title" content="Tora Systems | AI Training for Sales & Marketing Teams">
+<meta property="og:description" content="Live AI training from Harvard, MIT and Stanford instructors. From first login to working AI workflows, safely.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%230D1117'/%3E%3Cpath d='M8 21 L12 7 M13 21 L17 7 M18 21 L22 7' stroke='%23F76707' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
@@ -34,7 +38,7 @@
   --btn:#F4F5F7; --btn-fg:#0B0E13; --shadow:rgba(0,0,0,.6); color-scheme:dark}
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
 img{max-width:100%}
@@ -544,7 +548,7 @@ footer{border-top:1px solid var(--line);padding-block:56px 40px;font-size:14px;c
         <div class="field full"><label for="f-goal">What would you like AI to help your team with?</label><textarea id="f-goal" name="goal"></textarea></div>
         <div class="form-msg" id="form-msg" role="status" hidden></div>
         <div class="form-foot">
-          <p class="form-note">We’ll reply to set a time that works for you.</p>
+          <p class="form-note">We’ll reply to set a time that works for you. Prefer email? <a class="link" id="contact-email-link" href="#"></a></p>
           <button class="btn btn-primary" type="submit">Book an intro call</button>
         </div>
       </form>
@@ -569,6 +573,13 @@ footer{border-top:1px solid var(--line);padding-block:56px 40px;font-size:14px;c
 
 <script>
 (function(){
+  // Where intro-call requests go. Change this one line if the address changes.
+  var CONTACT_EMAIL = 'megan@torasystems.ai';
+
+  var emailLink = document.getElementById('contact-email-link');
+  emailLink.textContent = CONTACT_EMAIL;
+  emailLink.href = 'mailto:' + CONTACT_EMAIL;
+
   function tabs(listSel, onChange){
     var list=document.querySelector(listSel); if(!list) return;
     var btns=[].slice.call(list.querySelectorAll('[role="tab"]'));
@@ -613,6 +624,7 @@ footer{border-top:1px solid var(--line);padding-block:56px 40px;font-size:14px;c
       if(isOther) otherInput.focus();
     });
   });
+  function val(id){ var el=document.getElementById(id); return el ? el.value.trim() : ''; }
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var missing=[].slice.call(form.querySelectorAll('[required]')).filter(function(f){return !f.value.trim()});
@@ -620,7 +632,21 @@ footer{border-top:1px solid var(--line);padding-block:56px 40px;font-size:14px;c
     msg.hidden=false;
     if(missing.length){ msg.textContent='Add your '+missing.map(function(f){return form.querySelector('label[for="'+f.id+'"]').textContent.toLowerCase()}).join(', ')+' so we can reach you.'; missing[0].focus(); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){ msg.textContent='Enter a work email like name@company.com.'; email.focus(); return; }
-    msg.textContent='Your request is ready. This preview isn’t connected to a booking tool yet, so nothing was sent.';
+    var team=form.querySelector('input[name="team"]:checked').value;
+    if(team==='Other' && val('f-other')) team='Other: '+val('f-other');
+    var body=[
+      'Name: '+val('f-name'),
+      'Work email: '+val('f-email'),
+      'Company: '+val('f-company'),
+      'Role: '+val('f-role'),
+      'Team: '+team,
+      '',
+      'What we would like AI to help with:',
+      val('f-goal')
+    ].join('\n');
+    var subject='Intro call request: '+val('f-company');
+    window.location.href='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    msg.textContent='Your email app should open with your request filled in. Press send and we’ll reply to set a time. If nothing opened, email us at '+CONTACT_EMAIL+'.';
   });
 })();
 </script>
